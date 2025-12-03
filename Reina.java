@@ -3,14 +3,19 @@ import java.util.LinkedList;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-public class Reina{
+public class Reina extends Thread{
 	private LinkedList<Tablero> L= new LinkedList<Tablero>();
+	private int soluciones = 0;
+
 	public Reina(){
 
 	} 
 	public Reina(Tablero t){
 		L.add(t);
 	}
+	public int getSoluciones() {
+        return soluciones;
+    }
 	boolean esComida(int col, Tablero tablero){
 		boolean comida= true;
 		int i, j=0;
@@ -71,11 +76,11 @@ public class Reina{
 			
 		}
 		return num_sol;
-	}/*
+	}
 	@Override
     public void run() {
-
-    }*/
+        soluciones = calculaReinas();
+    }
 
 	public static void main(String[] args){
 		Scanner sc = new Scanner(System.in);
@@ -83,10 +88,34 @@ public class Reina{
 		int n= sc.nextInt();
 		Tablero init= new Tablero(n);
 		int soluciones;
-
+		/*
 		Reina reinas =new Reina(init);
 		System.out.println("Tablero: "+Tablero.TAM+"\n");
 		soluciones= reinas.calculaReinas();
 		System.out.println("Soluciones: "+soluciones);
-	}
+		*/
+		// Crear N hilos, uno por cada columna inicial
+        Reina[] hilos = new Reina[n];
+        for (int col = 0; col < n; col++) {
+            int[] tab = init.getTablero().clone();
+            tab[0] = col;
+            Tablero parcial = new Tablero(tab, 1);
+            hilos[col] = new Reina(parcial);
+            hilos[col].start(); 
+        }
+
+        // Esperar a que todos terminen
+        int total = 0;
+        for (Reina hilo : hilos) {
+            try {
+            	hilo.join(); 
+            	total += hilo.getSoluciones();
+            }catch (InterruptedException e) {
+                System.out.println("Error");
+            }	
+        }
+
+        System.out.println("Soluciones: " + total);
+    }
+	
 }
